@@ -15,6 +15,7 @@
 | | GitHub Copilot app の Browser use | パブリックプレビュー |
 | | GitHub Copilot app の GHES 対応 | GA（app 1.2.0 以降） |
 | | GitHub Copilot for JetBrains の更新（クラウド sandbox・リモートアクセスなど） | 段階的に展開 |
+| | GitHub Copilot の Microsoft Agent 365 連携 | 提供開始 |
 | 2. Azure DevOps | Copilot Code Review for Azure DevOps | GA |
 | | Copilot Autofix（GitHub Advanced Security for Azure DevOps） | パブリックプレビュー |
 | | Azure DevOps Remote MCP Server | GA（2026/8〜） |
@@ -72,6 +73,17 @@
 - **出典**：https://github.blog/changelog/2026-11-17-github-copilot-in-jetbrains-ignite-releases/
 
 ---
+
+
+### GitHub Copilot の Microsoft Agent 365 連携
+- **提供状況**：提供開始
+- **概要**：GitHub Copilot の agent 活動データを Microsoft Agent 365 にストリーミングし、他の AI ワークロードとあわせて確認できる機能。
+- **メリット**：Copilot クライアントをまたいだ活動の監査や利用傾向の把握、リスク調査に活用できる。
+- **機能詳細**：
+  - GitHub.com の cloud agents、Copilot CLI、VS Code、Visual Studio、JetBrains・Eclipse などのパートナー IDE の活動を確認
+  - ユーザーセッションのプロンプト・応答・ツール呼び出しや利用傾向を Agent 365 で確認
+  - Microsoft Purview と Defender で追加のリスク情報を参照し、調査やリスク軽減に活用
+- **出典**：https://github.blog/changelog/2026-11-17-monitor-github-copilot-activity-through-microsoft-agent-365/
 
 ## 2. Azure DevOps
 
