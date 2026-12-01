@@ -1,0 +1,159 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="920" viewBox="0 0 1200 920" role="img" aria-labelledby="title description">
+  <title id="title">「閉域」の6つの区別</title>
+  <desc id="description">プライベートネットワーク、プライベート接続、インターネット非公開、IP制限、インターネット出口制限、エアギャップの違いを、それぞれのネットワーク図で説明する。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#326ce5"/>
+    </marker>
+    <marker id="green-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#16803c"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172b4d; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #44546f; }
+      .card { fill: #fff; stroke: #c7d1e0; stroke-width: 2; }
+      .card-title { font-size: 20px; font-weight: 700; }
+      .body { font-size: 14px; fill: #44546f; }
+      .label { font-size: 13px; font-weight: 600; }
+      .small { font-size: 12px; fill: #44546f; }
+      .boundary { fill: #f0f5ff; stroke: #326ce5; stroke-width: 2; stroke-dasharray: 7 5; }
+      .node { fill: #fff; stroke: #326ce5; stroke-width: 2; }
+      .external { fill: #fff8e6; stroke: #d79921; stroke-width: 2; }
+      .good { fill: #e6f4ea; stroke: #16803c; stroke-width: 2; }
+      .blocked { fill: #fff1f0; stroke: #cf222e; stroke-width: 2; }
+      .line { stroke: #326ce5; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .good-line { stroke: #16803c; stroke-width: 3; fill: none; marker-end: url(#green-arrow); }
+      .dashed-line { stroke: #8793a5; stroke-width: 2; stroke-dasharray: 5 5; fill: none; }
+    </style>
+  </defs>
+
+  <rect width="1200" height="920" fill="#f6f8fa"/>
+  <text x="32" y="48" class="title">「閉域」の6つの区別</text>
+  <text x="32" y="78" class="subtitle">同じ尺度の「強さ」ではなく、別々の観点。実際の構成では複数を組み合わせます。</text>
+
+  <!-- Private network -->
+  <g transform="translate(24 110)">
+    <rect width="564" height="235" rx="14" class="card"/>
+    <text x="20" y="32" class="card-title">1. プライベートネットワーク</text>
+    <text x="20" y="56" class="body">配置場所の話。VNet 内でも外向き通信や公開設定は別途決める。</text>
+    <rect x="20" y="82" width="350" height="128" rx="10" class="boundary"/>
+    <text x="34" y="104" class="label">Azure VNet</text>
+    <rect x="42" y="123" width="110" height="52" rx="8" class="node"/>
+    <text x="72" y="154" class="label">アプリ</text>
+    <path d="M155 149 H218" class="line"/>
+    <rect x="226" y="123" width="120" height="52" rx="8" class="node"/>
+    <text x="248" y="145" class="label">DB / PaaS</text>
+    <text x="259" y="163" class="small">公開設定は別</text>
+    <rect x="410" y="117" width="130" height="60" rx="24" class="external"/>
+    <text x="443" y="143" class="label">GitHub</text>
+    <text x="431" y="162" class="small">VNet の外</text>
+    <path d="M370 149 H405" class="dashed-line"/>
+  </g>
+
+  <!-- Private connectivity -->
+  <g transform="translate(612 110)">
+    <rect width="564" height="235" rx="14" class="card"/>
+    <text x="20" y="32" class="card-title">2. プライベート接続</text>
+    <text x="20" y="56" class="body">通信経路の話。VPN / ExpressRoute / Private Link などで結ぶ。</text>
+    <rect x="22" y="120" width="112" height="54" rx="8" class="node"/>
+    <text x="44" y="143" class="label">オンプレ</text>
+    <text x="53" y="161" class="small">社内 LAN</text>
+    <path d="M137 147 H205" class="line"/>
+    <rect x="151" y="112" width="92" height="25" rx="12" class="good"/>
+    <text x="166" y="130" class="small">VPN / ER</text>
+    <rect x="252" y="91" width="164" height="112" rx="10" class="boundary"/>
+    <text x="266" y="111" class="label">Azure VNet</text>
+    <rect x="274" y="130" width="120" height="49" rx="8" class="good"/>
+    <text x="288" y="151" class="label">Private EP</text>
+    <text x="288" y="168" class="small">プライベート IP</text>
+    <path d="M207 147 H268" class="line"/>
+    <rect x="444" y="120" width="100" height="54" rx="24" class="external"/>
+    <text x="466" y="143" class="label">GitHub</text>
+    <text x="460" y="161" class="small">別経路</text>
+  </g>
+
+  <!-- No public ingress -->
+  <g transform="translate(24 360)">
+    <rect width="564" height="235" rx="14" class="card"/>
+    <text x="20" y="32" class="card-title">3. インターネット非公開</text>
+    <text x="20" y="56" class="body">公開面の話。公開 endpoint を無効化し、許可経路からだけ到達。</text>
+    <rect x="24" y="120" width="112" height="54" rx="8" class="node"/>
+    <text x="43" y="143" class="label">社内クライアント</text>
+    <text x="56" y="161" class="small">許可経路</text>
+    <rect x="202" y="101" width="166" height="100" rx="10" class="boundary"/>
+    <text x="218" y="121" class="label">Azure PaaS</text>
+    <rect x="222" y="137" width="126" height="45" rx="8" class="good"/>
+    <text x="236" y="165" class="label">Private EP</text>
+    <path d="M139 147 H216" class="good-line"/>
+    <rect x="421" y="119" width="118" height="55" rx="24" class="external"/>
+    <text x="444" y="142" class="label">Internet</text>
+    <text x="435" y="160" class="small">public endpoint</text>
+    <path d="M419 147 H374" class="dashed-line"/>
+    <path d="M388 135 L405 159 M405 135 L388 159" stroke="#cf222e" stroke-width="4"/>
+  </g>
+
+  <!-- IP restriction -->
+  <g transform="translate(612 360)">
+    <rect width="564" height="235" rx="14" class="card"/>
+    <text x="20" y="32" class="card-title">4. IP 制限</text>
+    <text x="20" y="56" class="body">送信元の話。許可 IP からのアクセスだけをサービス側で認める。</text>
+    <rect x="24" y="103" width="135" height="46" rx="8" class="good"/>
+    <text x="42" y="131" class="label">許可 IP の端末</text>
+    <path d="M162 126 H267" class="good-line"/>
+    <rect x="24" y="164" width="135" height="46" rx="8" class="blocked"/>
+    <text x="45" y="192" class="label">未許可 IP</text>
+    <path d="M162 187 H226" class="dashed-line"/>
+    <path d="M234 176 L251 198 M251 176 L234 198" stroke="#cf222e" stroke-width="4"/>
+    <rect x="276" y="109" width="114" height="66" rx="24" class="external"/>
+    <text x="302" y="137" class="label">Internet</text>
+    <text x="293" y="157" class="small">通常の経路も可</text>
+    <path d="M392 142 H427" class="line"/>
+    <rect x="436" y="109" width="108" height="66" rx="10" class="node"/>
+    <text x="451" y="137" class="label">GitHub</text>
+    <text x="450" y="157" class="small">allow list</text>
+  </g>
+
+  <!-- Egress control -->
+  <g transform="translate(24 610)">
+    <rect width="564" height="235" rx="14" class="card"/>
+    <text x="20" y="32" class="card-title">5. インターネット出口制限</text>
+    <text x="20" y="56" class="body">外向き通信の話。原則拒否し、必要な宛先だけ例外許可する。</text>
+    <rect x="24" y="124" width="112" height="54" rx="8" class="node"/>
+    <text x="49" y="147" class="label">Workload</text>
+    <text x="53" y="165" class="small">VNet 内</text>
+    <path d="M139 151 H195" class="line"/>
+    <rect x="203" y="111" width="126" height="80" rx="10" class="good"/>
+    <text x="220" y="143" class="label">FW / Proxy</text>
+    <text x="222" y="163" class="small">宛先を判定</text>
+    <path d="M332 141 H411" class="good-line"/>
+    <rect x="419" y="108" width="124" height="53" rx="22" class="external"/>
+    <text x="448" y="139" class="label">GitHub</text>
+    <text x="424" y="184" class="small">許可された出口</text>
+    <path d="M329 170 H410" class="dashed-line"/>
+    <path d="M386 160 L403 181 M403 160 L386 181" stroke="#cf222e" stroke-width="4"/>
+    <text x="420" y="207" class="small">その他の Internet は拒否</text>
+  </g>
+
+  <!-- Air gap -->
+  <g transform="translate(612 610)">
+    <rect width="564" height="235" rx="14" class="card"/>
+    <text x="20" y="32" class="card-title">6. エアギャップ</text>
+    <text x="20" y="56" class="body">外部ネットワークとの接続自体を持たない。SaaS は直接利用できない。</text>
+    <rect x="24" y="99" width="294" height="112" rx="12" class="boundary"/>
+    <text x="42" y="120" class="label">完全分離された環境</text>
+    <rect x="46" y="139" width="104" height="48" rx="8" class="node"/>
+    <text x="70" y="168" class="label">開発環境</text>
+    <path d="M153 163 H190" class="line"/>
+    <rect x="198" y="139" width="97" height="48" rx="8" class="node"/>
+    <text x="217" y="168" class="label">内部 Git</text>
+    <rect x="398" y="127" width="140" height="62" rx="24" class="external"/>
+    <text x="425" y="153" class="label">GitHub SaaS</text>
+    <text x="431" y="173" class="small">外部サービス</text>
+    <path d="M320 158 H384" class="dashed-line"/>
+    <path d="M350 145 L369 170 M369 145 L350 170" stroke="#cf222e" stroke-width="4"/>
+    <text x="387" y="211" class="small">更新やデータ搬送も別途設計</text>
+  </g>
+
+  <text x="32" y="884" class="subtitle">青＝内部／通常の経路　 緑＝許可された経路　 赤い×＝拒否・接続なし　 黄＝外部ネットワーク／サービス</text>
+</svg>
