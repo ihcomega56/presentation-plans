@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="366" viewBox="0 0 880 366" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">受付とコード変更を別々に評価する導入案</title>
+  <desc id="desc">共通の基準を決めたあと、受付は質問案の品質を調べてから限定コメントへ、コード変更は差分とテストを評価してから人が承認するPR提案へ進む。合格しなければ対象を縮小するか停止する。本書の推奨例。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#435b70"/></marker>
+    <style>
+      text{font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;fill:#162c3e}
+      .head{font-size:25px;font-weight:700}.tag{font-size:15px;font-weight:700;fill:#176054}
+      .name{font-size:21px;font-weight:700}.body{font-size:16px}.box{fill:#fff;stroke:#8ba1b1;stroke-width:1.6}
+      .arrow{fill:none;stroke:#435b70;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="878" height="364" rx="14" fill="#f7fafb" stroke="#adbfca"/>
+  <text x="26" y="42" class="head">権限を広げる根拠は、用途ごとに確かめる</text>
+  <rect x="26" y="105" width="188" height="146" rx="8" class="box"/>
+  <text x="40" y="134" class="tag">開始前</text>
+  <text x="40" y="168" class="name">基準値を取る</text>
+  <text x="40" y="199" class="body">対象・責任者・予算</text>
+  <text x="40" y="223" class="body">を先に決める</text>
+  <path d="M215 178h25v-65h24" class="arrow"/>
+  <path d="M240 178v65h24" class="arrow"/>
+  <rect x="271" y="67" width="257" height="92" rx="8" class="box"/>
+  <text x="286" y="93" class="tag">受付：質問案を投稿せず評価</text>
+  <text x="286" y="122" class="body">人の判定と一致するか</text>
+  <text x="286" y="145" class="body">不要な聞き返しがないか</text>
+  <rect x="271" y="197" width="257" height="92" rx="8" class="box"/>
+  <text x="286" y="223" class="tag">コード変更：差分を試作</text>
+  <text x="286" y="252" class="body">対象外に変更が及ばないか</text>
+  <text x="286" y="275" class="body">テストが欠陥を捉えるか</text>
+  <path d="M532 113h48" class="arrow"/>
+  <path d="M532 243h48" class="arrow"/>
+  <text x="556" y="102" class="tag" text-anchor="middle">合格</text>
+  <text x="556" y="232" class="tag" text-anchor="middle">合格</text>
+  <rect x="587" y="67" width="267" height="92" rx="8" fill="#def1eb" stroke="#538c7f" stroke-width="1.6"/>
+  <text x="603" y="99" class="name">限定コメントを許可</text>
+  <text x="603" y="129" class="body">期限内の調査可能率・誤案内率</text>
+  <rect x="587" y="197" width="267" height="92" rx="8" fill="#fff1d9" stroke="#aa7d3e" stroke-width="1.6"/>
+  <text x="603" y="229" class="name">限定PRを許可</text>
+  <text x="603" y="259" class="body">人の承認・採用一件の総費用</text>
+  <path d="M26 310h828" stroke="#bac8d0" stroke-dasharray="5 5"/>
+  <text x="440" y="339" class="body" text-anchor="middle">基準未達なら縮小・再評価。想定外の書き込みや機密露出は即停止。</text>
+</svg>

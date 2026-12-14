@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="438" viewBox="0 0 880 438" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">Markdownの定義からGitHubへの反映まで</title>
+  <desc id="desc">設計時にMarkdownをコンパイルしてlockファイルを登録する。イベントでActionsが起動し、読み取り専用エージェントの構造化した提案を検査する。別の権限で許可済みの操作を実行し、PRのマージは人が判断する例。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#435b70"/></marker>
+    <style>
+      text{font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;fill:#162c3e}
+      .tag{font-size:15px;font-weight:700;fill:#176054}.head{font-size:25px;font-weight:700}
+      .label{font-size:20px;font-weight:700}.body{font-size:16px}.box{fill:#fff;stroke:#8ba1b1;stroke-width:1.6}
+      .arrow{fill:none;stroke:#435b70;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="878" height="436" rx="14" fill="#f7fafb" stroke="#adbfca"/>
+  <text x="26" y="42" class="head">エージェントは提案する。別のジョブが反映する。</text>
+  <text x="26" y="80" class="tag">01　設計時：起動条件・権限・出力操作をレビューする</text>
+  <rect x="26" y="96" width="237" height="71" rx="8" class="box"/>
+  <text x="42" y="125" class="label">Markdownで定義</text>
+  <text x="42" y="150" class="body">本文＋YAML frontmatter</text>
+  <path d="M267 131h34" class="arrow"/>
+  <rect x="308" y="96" width="235" height="71" rx="8" class="box"/>
+  <text x="324" y="125" class="label">コンパイル</text>
+  <text x="324" y="150" class="body">gh aw compile</text>
+  <path d="M547 131h36" class="arrow"/>
+  <rect x="590" y="96" width="264" height="71" rx="8" class="box"/>
+  <text x="606" y="125" class="label">.lock.yml を登録</text>
+  <text x="606" y="150" class="body">元の定義とともに管理</text>
+  <path d="M722 168v34H144v34" class="arrow"/>
+  <text x="166" y="225" class="tag">02　実行時：イベント・スケジュール・手動指示でActionsが起動</text>
+  <rect x="26" y="243" width="237" height="83" rx="8" fill="#def1eb" stroke="#538c7f" stroke-width="1.6"/>
+  <text x="42" y="273" class="label">エージェントが調査</text>
+  <text x="42" y="300" class="body">既定は読み取り。出力は案</text>
+  <path d="M267 284h34" class="arrow"/>
+  <rect x="308" y="243" width="235" height="83" rx="8" class="box"/>
+  <text x="324" y="273" class="label">提案を検査</text>
+  <text x="324" y="300" class="body">脅威・操作の種類・件数</text>
+  <path d="M547 284h36" class="arrow"/>
+  <path d="M566 233v39m0 25v40" stroke="#914f17" stroke-width="2" stroke-dasharray="4 4"/>
+  <rect x="590" y="243" width="264" height="83" rx="8" fill="#fff1d9" stroke="#aa7d3e" stroke-width="1.6"/>
+  <text x="606" y="273" class="label">別ジョブが反映</text>
+  <text x="606" y="300" class="body">例：コメント・Issue・PR</text>
+  <text x="565" y="359" class="body" text-anchor="middle" fill="#774517">権限の境界</text>
+  <path d="M722 327v44" class="arrow"/>
+  <rect x="226" y="377" width="628" height="40" rx="20" fill="#e8eef4"/>
+  <text x="540" y="403" class="body" text-anchor="middle">PRの運用例：必須CIと人のレビューを経て、初めてマージ可否を決定</text>
+</svg>
