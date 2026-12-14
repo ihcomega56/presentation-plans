@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="880" height="406" viewBox="0 0 880 406" role="img" aria-labelledby="title desc" lang="ja">
+  <title id="title">Issue受付と依存調査で異なる、人に判断を返す場所</title>
+  <desc id="desc">上段はIssueに不足情報があれば質問して返答を待ち、十分なら質問せず、人が調査可能かを判定する。下段は依存調査の報告を人が計画に回し、選んだ仕事を実装に割り当て、最後に人がPRを確認してマージの可否を決める。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto"><path d="M0 0 7 3.5 0 7Z" fill="#435b70"/></marker>
+    <style>
+      text{font-family:"Hiragino Sans","Yu Gothic","Noto Sans CJK JP",sans-serif;fill:#162c3e}
+      .head{font-size:25px;font-weight:700}.tag{font-size:18px;font-weight:700;fill:#176054}
+      .label{font-size:19px;font-weight:700}.body{font-size:16px}.step{fill:white;stroke:#91a7b5;stroke-width:1.5}
+      .human{fill:#fff1d9;stroke:#97703c;stroke-width:1.5}.arrow{fill:none;stroke:#435b70;stroke-width:2;marker-end:url(#arrow)}
+    </style>
+  </defs>
+  <rect x="1" y="1" width="878" height="404" rx="14" fill="#f7fafb" stroke="#adbfca"/>
+  <text x="26" y="42" class="head">仕事の違いは、人がどこで判断するかに表れる</text>
+  <text x="26" y="83" class="tag">A　IssueOps：受付で足りない情報をそろえる</text>
+  <g text-anchor="middle">
+    <rect x="26" y="99" width="164" height="61" rx="7" class="step"/>
+    <text x="108" y="136" class="label">新規Issue</text>
+    <path d="M194 130h27" class="arrow"/>
+    <rect x="227" y="99" width="179" height="61" rx="7" class="step"/>
+    <text x="316" y="136" class="label">不足情報を判断</text>
+    <path d="M410 130h27" class="arrow"/>
+    <rect x="443" y="99" width="173" height="61" rx="7" class="step"/>
+    <text x="529" y="124" class="body">不足：質問・返答待ち</text>
+    <text x="529" y="147" class="body">充足：質問しない</text>
+    <path d="M620 130h27" class="arrow"/>
+    <rect x="653" y="99" width="201" height="61" rx="22" class="human"/>
+    <text x="753" y="124" class="label">人：調査可能か</text>
+    <text x="753" y="147" class="body">判定後に優先度を決める</text>
+  </g>
+  <text x="29" y="187" class="body">指標：期限内に「調査可能」となった割合 ／ 誤案内率・訂正時間</text>
+  <path d="M26 208h828" stroke="#bac8d0" stroke-dasharray="5 5"/>
+  <text x="26" y="241" class="tag">B　ResearchPlanAssignOps：価値のある発見だけ実装する</text>
+  <g text-anchor="middle">
+    <rect x="26" y="259" width="164" height="77" rx="7" class="step"/>
+    <text x="108" y="289" class="label">調査</text>
+    <text x="108" y="315" class="body">依存ごとの報告</text>
+    <path d="M194 297h27" class="arrow"/>
+    <rect x="227" y="259" width="179" height="77" rx="7" class="step"/>
+    <text x="316" y="289" class="label">計画</text>
+    <text x="316" y="315" class="body">人が /plan を起動</text>
+    <path d="M410 297h27" class="arrow"/>
+    <rect x="443" y="259" width="173" height="77" rx="7" class="step"/>
+    <text x="529" y="289" class="label">実装の割当</text>
+    <text x="529" y="315" class="body">選んだ子Issue → PR</text>
+    <path d="M620 297h27" class="arrow"/>
+    <rect x="653" y="259" width="201" height="77" rx="22" class="human"/>
+    <text x="753" y="289" class="label">人：差分を確認</text>
+    <text x="753" y="315" class="body">マージ・修正・却下</text>
+  </g>
+  <text x="29" y="372" class="body">指標：採用された改善一件の総費用 ／ 差し戻し率・マージ後の不具合</text>
+</svg>
