@@ -312,6 +312,69 @@ gh gei migrate-repo --target-api-url https://api.SUBDOMAIN.ghe.com ...
 - **SSH 認証局（SSH CA）の証明書には、製品ごとのログイン拡張を 2 つ入れられる。** GitHub.com と GHE.com の両方に同じ証明書で入れる [SSH CA][sshca]
 - **Copilot の使用量メトリクス API は、GHE.com のクラウドエージェントのセッションも対象。** EMU の Enterprise オーナーだけが使える [メトリクス API][metrics]
 
+## 7. 国内データ要件への対応、機能の利用条件、費用
+
+### 7.1 Impact dashboard／Industry comparisons／ELM は DR 専用か
+
+「データ所在地付きでないと使えない機能」と「データ所在地付きでも使える機能」を分ける。
+
+| 機能 | GitHub.com の Enterprise でも利用可能か | GHE.com での位置付け・内容 |
+|---|---|---|
+| **Copilot Impact dashboard** | **利用可能**。GHE.com 専用ではない | Copilot の利用者を利用成熟度のコホートに分け、機能エンゲージメント、採用状況の6か月推移、PRのマージ数・マージ所要時間との関連、ROIの概算、推奨アクションを表示する。ダッシュボードは因果関係や確定した投資効果を証明するものではなく、ROIも参考値 |
+| **Industry comparisons** | **利用可能**。Copilot Impact dashboard 内の任意参加の比較機能 | 28日間の「agentic adoption（エージェントを主に使う／複数エージェントを使う利用者の比率）」と「leverage（エージェント利用者と非利用者のPRマージ率の比）」を、参加組織の集計値と比較する。既定で無効。組織名・コード・ユーザー別データ・PR本文は共有せず、集計スコアのみを同意後に提供する |
+| **Industry comparisons の DR 固有動作** | ― | GHE.com では**同じデータ所在地リージョン内の参加者だけ**で比較する。リージョンをまたいで混ぜない。十分な参加者がいなければ業界比較を全業界へ広げ、それでも足りなければランキングが表示されない。DR専用の追加ベンチマークではなく、データ境界を守った比較 |
+| **Copilot usage／code generation metrics** | **利用可能**。通常の GHEC にもある | Copilot の利用状況・コード補完・モデル・IDE・生成／削除行数などをダッシュボード／APIで把握する。GHE.comにも2026年1月にパブリックプレビューとして追加された。既存Enterpriseから移行すると履歴データは統合されず、移行前後で利用実績が分かれる |
+| **Enterprise Live Migrations（ELM）** | GitHub.comを移行先とする機能ではない | **GHE.comを移行先とする**ライブ移行の仕組み。GHES、または Azure DevOps Services を移行元にできる。ソースで作業を続けながら差分同期し、最後に切り替える。低停止時間と大規模リポジトリの扱いが利点。リポジトリ以外の設定・データは別途移行する |
+| **Copilot data-residency compliant models** | GitHub.com 向けの機能ではない | GHE.com の Copilot 推論・プロンプト・応答・ログ等をリージョン内に保つポリシー。対応は現時点でUS／EUのみで、Copilot credits消費が10%増える |
+
+Copilot の使用量メトリクスは「GHE.comで使えるが、DRの専用機能ではない」。一方で、**ELMはGHE.comを移行先に選ぶ時に使う経路**であり、通常のGitHub.comへ移行するための一般機能ではない。[Impact dashboard][impact]／[メトリクス][metricref]／[Industry comparisons][industry]／[Copilot metrics on GHE.com][ghemetrics]／[ELM][elm]
+
+### 7.2 自治体など「国内にデータを置く」要件が出た場合
+
+**日本リージョンのGHE.comは有力な選択肢だが、「全データが日本国内に留まる」と説明してはいけない。** まず要件をデータ分類と処理場所に分け、GitHubと契約・法務・セキュリティ担当に最新の適用条件を確認する。
+
+1. **対象を具体化する。** ソースコードやPRだけか、利用者情報・Actionsログ・Copilotへのプロンプトと応答・監査ログの転送先まで含むかを確認する。GitHubの公開資料では課金・サポート情報やテレメトリ等にリージョン外の例外があり、データ転送が発生するたびの通知もない。
+2. **自治体の調達・契約要件に照らす。** 「国内リージョンに保存」なのか「処理・バックアップ・サポート・テレメトリを含め国内限定」なのか、再委託先、国外移転、監査証跡、保存期間、削除、インシデント報告などを確認する。データ所在地の選択だけで法令・ガイドライン適合が自動的に保証されるわけではない。
+3. **Copilotを個別に判定する。** 日本リージョンは選択できるが、Copilotをリージョン内処理に限定するポリシーの対応地域はUS／EU。自治体要件でAI処理も国内限定なら、現状はGHE.com上でその条件を満たせるとは言えない。Copilotを使わない／対象データを入力させない運用にするか、GitHubに正式確認する。ポリシーを有効にしても日本リージョンでの国内推論にはならない。
+4. **分離単位を決める。** GHE.comはEnterprise単位の専用環境で、リポジトリごとにデータリージョンを選ぶ方式ではない。自治体向けリポジトリだけを日本リージョンの別Enterpriseに分ける案はあり得るが、ID・組織・ポリシー・課金・連携運用も分かれる。契約上、GitHub.comとGHE.comのCloud環境を同時に1つのEnterprise契約で使えるとは限らないため、並行期間を含めて確認する。
+5. **要件がより厳しければGHESも比較する。** GHESなら顧客管理インフラを選べるが、可用性、バックアップ、更新、脆弱性対応、GitHub Connectや外部連携のデータ経路は自社責任。GHESだから全連携データが自動的に国内に閉じるわけではない。
+
+### 7.3 メリット・デメリット
+
+| 観点 | メリット | トレードオフ／要確認 |
+|---|---|---|
+| データ所在地 | 対象となるコード、ユーザー生成コンテンツ、Actionsデータ等の保存リージョンを選べる。日本リージョンを選択可能 | リージョン外のデータ・転送例外がある。Copilotの国内推論は現状選べない |
+| クラウド運用 | GitHubがホスティング、保守、アップグレードを担う。GHESの更新計画・容量管理が不要 | 自社環境への配置・完全エアギャップではない。ネットワーク許可、外部連携、IdPやクライアントのGHE.com対応が必要 |
+| 開発機能 | GitHub.comのEnterprise機能やCopilotをクラウドで利用しやすい。Copilot metrics、Industry comparisons、ELMなどの経路も利用可能 | EMU必須、public repo／Gist不可。Marketplaceや一部機能・runner・Packagesの制約があり、GitHub.com前提のAPI・Actionの修正が必要 |
+| コンプライアンス | データ所在地を特定したクラウド構成を選択でき、要件整理や説明の材料になる | 地域選択だけで自治体案件の規制・調達条件への適合が認定されるわけではない。契約、リージョン外例外、AI、SIEM転送先を個別評価 |
+| 将来の選択肢 | 将来GHESからGHE.comへ移行する場合にELMを利用できる | GHE.comからGitHub.com／GHESへ戻す公式移行ツールはない。サブドメインも後から変更不可 |
+
+### 7.4 費用の見方（公開価格と個別見積を分ける）
+
+GitHubの公開価格ページでは、**GitHub EnterpriseはUSD $21／ユーザー／月**で、Data residencyはEnterpriseプランに含まれる機能として掲載されている（2026年12月22日確認）。したがって、公開情報上は「データ所在地のための別SKU加算」は確認できない。ただし実契約は販売条件・数量割引・通貨・税・既存契約によるため、見積書で確定する。[GitHub pricing][pricing]／[GHE.comの課金][about]
+
+| 費用項目 | 見積もり方・留意点 |
+|---|---|
+| Enterprise ライセンス | 公開価格で単純試算する場合は **対象ユーザー数 × $21 × 12か月**。例えば100人なら $25,200／年（税、割引、契約条件を除く概算）。GitHub EnterpriseのCloud利用枠は **GitHub.comかGHE.comのどちらか1デプロイメント**。両環境を並行利用する期間の追加契約・費用を営業に確認する |
+| GHESとの併用 | Enterprise契約ではCloudとServerの併用権があるが、Cloud側は1環境。CloudとGHESで同じユーザーを重複課金しないためのライセンス同期条件を確認する |
+| 従量・追加製品 | Actions／Codespaces等の許容量超過、GHAS、Copilotの追加AI credits、Premium Support等は別項目として試算。Copilotのリージョン準拠モデルポリシーを使う場合はAI credits +10% |
+| ELMツール費 | **Azure DevOps ServicesからGHE.comへのELMは、Microsoft Learn上でELM自体は無料**。ただしAzure Pipelinesの並列ジョブ枠を超える場合の追加費用、移行用self-hosted Linux agentの計算資源は別。GHESからのELMについて同じ無料条件を一般化せず、契約担当に確認 |
+| 移行作業費 | ツール利用料と別に、棚卸し・データ整理・IdP／SCIM設計、ネットワーク許可、Action/API/URLの書き換え、移行検証、組織設定・Team再作成、ユーザー活動のreclaim、教育、切替支援に要する社内工数・委託費を見積もる |
+| 並行期間 | GitHub Enterprise契約で許可されるCloud環境は1つなので、移行元GitHub.comを残したままGHE.comへ移す期間の扱いを確認する。30日トライアルを使える可能性はあるが、移行対象Organizationも上限3つに数えられるため、長期並行の前提にしない |
+
+### 7.5 移行方式とコストを左右する要素
+
+| 移行元 | 候補 | コスト・停止時間の違い |
+|---|---|---|
+| GHES | **ELM**（対応するGHES 3.17以降）またはGEI | ELMは継続同期で作業停止時間を切替時に寄せられ、大規模monorepoにも適する。GEIはリポジトリ単位の移行で、移行中に開発者が利用できない時間が長くなり得る。Organization設定、Teams、Projectsなどの再構築工数はどちらでも別途 |
+| Azure DevOps Services | **ELM**またはGEI | ELMは継続同期・cutoverができる。現行Microsoft Learnでは移行ごとに1件ずつ実行し、self-hosted Linux agentを使う。コード・履歴・PR等が対象だが、Work Items、Pipelines定義、Releases、Wikis、Test Plans、Artifactsは移行されないため、代替・再作成の工数を加える |
+| GitHub.com | **GEI**などの対応ツール | ELMの対象経路ではない。ユーザーIDや組織が変わることによる影響、mannequin reclaim、署名検証、並行稼働時のライセンスを確認 |
+| その他のGitサービス | 移行元に応じGEIまたはソース／履歴移行 | データ量、Git LFS、リリース資産、PRやIssue等のメタデータ移行範囲で工数が変わる。複雑な大規模repoは事前検証・Expert Servicesの要否を相談 |
+
+Azure DevOps向けELMの公開仕様では、1リポジトリずつ移行し、継続同期は最大21日以内に切替または中止する。一般的なリポジトリの切替時は通常30分未満を目安としている。大きなファイルや履歴、PRサイズによる事前検証エラー、Azure DevOps Pipelinesとの並列ジョブ競合も見積もり時に確認する。[Azure DevOps ELM][adoelm]。GHES向けELMは、並列数・対応パッチ・リリース資産上限などを[移行準備ガイド][elmprep]で確認する。
+
+**実見積もりに必要な入力:** ユーザー数と既存Enterprise契約、GitHub.com／GHES／Azure DevOpsの移行元、リポジトリ数・最大サイズ・LFS量、PR／Issues等のメタデータ移行要否、GitHub Actions・GHAS・Copilotの利用量、並行稼働期間、必要な切替時間、自治体側のデータ分類・保存／処理条件。これらを揃えてGitHub営業と移行チームに問い合わせる。
+
 ## 参考資料
 
 - [About GitHub Enterprise Cloud with data residency][about]
@@ -319,6 +382,13 @@ gh gei migrate-repo --target-api-url https://api.SUBDOMAIN.ghe.com ...
 - [Feature overview for GitHub Enterprise Cloud with data residency][features]
 - [Getting started with data residency for GitHub Enterprise Cloud][getstarted]
 - [GitHub Copilot with data residency][copilotdr]
+- [Viewing the Copilot impact dashboard][impact]
+- [Copilot dashboard metrics][metricref]
+- [Industry comparisons for Copilot usage metrics][industry]
+- [Copilot metrics in GHE.com][ghemetrics]
+- [Enterprise Live Migrations for Azure DevOps][adoelm]
+- [GitHub Enterprise pricing][pricing]
+- [Billing for GitHub Enterprise][billing]
 - [Network details for GHE.com][network]
 - [Resolving issues with your enterprise on GHE.com][resolving]
 
@@ -373,3 +443,9 @@ gh gei migrate-repo --target-api-url https://api.SUBDOMAIN.ghe.com ...
 [license]: https://docs.github.com/en/enterprise-cloud@latest/billing/how-tos/manage-server-licenses/download-your-license
 [sshca]: https://docs.github.com/en/enterprise-cloud@latest/organizations/managing-git-access-to-your-organizations-repositories/about-ssh-certificate-authorities
 [metrics]: https://docs.github.com/en/enterprise-cloud@latest/rest/copilot/copilot-usage-metrics
+[impact]: https://docs.github.com/en/copilot/how-tos/administer-copilot/view-impact-dashboard
+[metricref]: https://docs.github.com/en/copilot/reference/copilot-usage-metrics/copilot-usage-metrics
+[ghemetrics]: https://blog.github.com/changelog/2026-01-29-copilot-metrics-in-github-enterprise-cloud-with-data-residency-in-public-preview/
+[adoelm]: https://learn.microsoft.com/en-us/azure/devops/repos/enterprise-live-migrations/overview?view=azure-devops
+[pricing]: https://github.com/pricing
+[billing]: https://docs.github.com/en/enterprise-cloud@latest/billing/concepts/enterprise-billing/billing-for-enterprises
