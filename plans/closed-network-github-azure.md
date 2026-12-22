@@ -106,7 +106,7 @@ Copilot が使えることと「情報がネットワーク外へ出ない」こ
 
 ### GitHub Enterprise Cloud の Data Residency
 
-通常の GitHub.com ではなく **GitHub Enterprise Cloud with data residency** を選ぶと、企業の環境は GHE.com 上の専用サブドメインとなり、対応リージョンからデータのホスティング先を選択します。公開ドキュメントでは EU、Australia、US、Japan が掲載されています。GHE.com の企業は Enterprise Managed Users (EMU) を利用します。[GHEC with data residency の概要](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/about-github-enterprise-cloud-with-data-residency)／[Data Residency の導入](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/getting-started-with-data-residency-for-github-enterprise-cloud)
+通常の GitHub.com ではなく **GitHub Enterprise Cloud with data residency** を選ぶと、企業の環境は GHE.com 上の専用サブドメインとなり、対応リージョンからデータのホスティング先を選択します。2026年12月時点の公開ドキュメントでは US、EU、Japan、Australia、Brazil、India が掲載されています。GHE.com の企業は Enterprise Managed Users (EMU) を利用します。[GHEC with data residency の概要](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/about-github-enterprise-cloud-with-data-residency)／[Data Residency の導入](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/getting-started-with-data-residency-for-github-enterprise-cloud)
 
 ![GitHub Data Residency のリージョン内外のデータ範囲](data-residency-scope.svg)
 
