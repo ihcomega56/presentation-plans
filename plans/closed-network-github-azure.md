@@ -57,6 +57,8 @@ GitHub を「リポジトリを置く場所」だけでなく、認証、API、A
 
 GitHub Enterprise Cloud は GitHub が運用する SaaS です。企業のネットワークから GitHub へ接続する場合、通常はインターネット経由の HTTPS などを使います。IP allow list を設定すると、GitHub の保護対象リソースにアクセスできる送信元 IP を制限できます。これは**GitHub の側で行うアクセス制御**であり、GitHub SaaS を Azure VNet 内に移したり、インターネットを通らない専用接続にしたりする機能ではありません。[GitHub Enterprise の IP allow list](https://docs.github.com/admin/configuring-settings/hardening-security-for-your-enterprise/restricting-network-traffic-to-your-enterprise-with-an-ip-allow-list)
 
+閉域での利用に必要な設定の一覧や、通信方向別の確認手順は、別冊の[閉域で GitHub を使うための設定ガイド](github-closed-network-settings.md)を参照してください。
+
 ### GitHub Actions
 
 Actions では、GitHub が用意する GitHub-hosted runner と、利用者が管理する self-hosted runner を区別します。
