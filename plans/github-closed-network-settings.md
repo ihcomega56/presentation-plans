@@ -57,6 +57,8 @@ Enterprise または Organization の **Authentication security → IP allow lis
 
 有効化前に、**現在の管理者の出口 IP** を必ず登録し、テスト機能で想定 IP を確認します。VPN 切断時、緊急時の管理経路、CI や GitHub Apps、IPv6 も棚卸しし、切り替え後は許可・拒否の両方を試験します。Owner にも制限が適用されるため、締め出しに注意してください。
 
+**Codespaces を使う場合：** GitHub の公式資料によると、Organization に IP allow list を設定すると、その Organization が所有するリポジトリでは GitHub Codespaces を利用できません。制限を有効化する前に、Codespaces の利用状況と代替の開発環境を確認してください。[Organization の IP allow list](https://docs.github.com/en/enterprise-cloud@latest/organizations/keeping-your-organization-secure/managing-security-settings-for-your-organization/managing-allowed-ip-addresses-for-your-organization)
+
 ### 対象と例外
 
 - 対象となるリソースへのブラウザー、Git、API アクセスには、PAT、SSH key、GitHub App のトークン、Actions の `GITHUB_TOKEN` 等によるアクセスも含まれます。
@@ -71,6 +73,8 @@ Enterprise または Organization の **Authentication security → IP allow lis
 GitHub の allow list を使う場合、インストール済み GitHub Apps が公開する IP 設定を自動的に追加する選択肢があります。ただし、それは App の installation による要求に関する扱いで、同じ IP にいる一般ユーザーを許可する設定ではありません。App が範囲を提供しているか、連携先がどのトークンを使うかを個別に確認します。
 
 EMU + **Microsoft Entra ID + OIDC** の構成では、GitHub 側の IP allow list と IdP の allow list 制限のどちらを使うか選べます。IdP 側のリストを選ぶと Organization の GitHub 側リスト設定は無効化されます。条件付きアクセスの評価範囲は認証方式やトークンにより異なり、GitHub App の installation access token には OIDC CAP が適用されません。例外設定を使う場合も含めて、利用する App ごとに影響を確認します。[IdP 条件付きアクセスのサポート](https://docs.github.com/en/enterprise-cloud@latest/admin/identity-and-access-management/using-enterprise-managed-users-for-iam/about-support-for-your-idps-conditional-access-policy)
+
+IdP の IP 条件を使う場合も、Codespaces や github.dev の動的 IP が条件に合わず、利用できない場合があります。これは上記の GitHub 側の IP allow list に関する制約とは別の問題なので、実際のポリシーと利用する機能を確認します。[IdP 条件付きアクセスと連携機能の注意点](https://docs.github.com/en/enterprise-cloud@latest/admin/identity-and-access-management/using-enterprise-managed-users-for-iam/about-support-for-your-idps-conditional-access-policy#considerations-for-integrations-and-automations)
 
 ## 4. 自社ネットワークから GitHub への出口
 
