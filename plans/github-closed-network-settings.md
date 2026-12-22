@@ -2,6 +2,8 @@
 
 最終確認：2026年12月22日。GitHub Enterprise Cloud（GitHub.com または GHE.com）を中心に、Azure／オンプレミスと連携する場合を整理します。名称、対応プラン、設定画面や必要な通信先は変わるため、導入時にはリンク先の最新版を確認してください。GHES は最後に別途補足します。
 
+このガイドの当面の目的は、**ネットワークや認証の設定が原因で GitHub・Copilot・Actions 等を使えなくなることを防ぐこと**です。包括的なセキュリティ審査や運用設計のチェックリストではありません。
+
 **結論：GitHub の「IP allow list（旧称としてホワイトリスト）」だけでは閉域利用は完成しません。** GitHub が受け付ける送信元の制限と、社内から出てよい宛先の制限は別物です。Actions、Copilot、IdP、外部連携を使う場合は、それぞれの通信も確認します。
 
 ## 1. まず通信方向を区別する
@@ -85,6 +87,45 @@ GitHub の IP allow list に自社の送信元 IP を入れても、社内 FW �
 Actions の Azure private networking では、公式資料は GitHub の `/meta` に掲載されたドメインを使う方法を推奨しています。ドメイン一覧やサービスの依存先は変わるため、固定の IP を一度だけ登録して終わりにせず、変更検知と定期更新の運用を設けます。GHE.com のネットワーク情報は GitHub.com と異なり、専用サブドメインやリージョンを確認する必要があります。[Actions self-hosted runner の通信要件](https://docs.github.com/en/actions/reference/runners/self-hosted-runners)／[Azure private networking の設定](https://docs.github.com/en/enterprise-cloud@latest/admin/configuring-settings/configuring-private-networking-for-hosted-compute-products/configuring-private-networking-for-github-hosted-runners-in-your-enterprise)／[GHE.com のネットワーク情報](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/network-details-for-ghecom)
 
 Copilot は [公式 allowlist reference](https://docs.github.com/en/copilot/reference/copilot-allowlist-reference) を正とします。たとえばブラウザーの cloud sessions には通常の HTTPS だけでなく、対象ホストへの **WebSocket over TLS（WSS）** が必要になる場合があります。GitHub の IP allow list は Copilot の全機能を対象にしないため、利用可否をそれだけで判断しないことも重要です。
+
+### プロキシ経由でつなぐとき
+
+プロキシは社内から外部への通信を中継する仕組みです。**ブラウザーで GitHub が開けても、Git・IDE の Copilot・Actions runner が同じ設定を使っているとは限りません。** それぞれの実行環境と実行ユーザーで確認します。
+
+| 対象 | 接続できなくなる前に確認すること |
+|---|---|
+| ブラウザー／Git／CLI | プロキシの URL・ポート・認証、使用するツールの設定、VPN 接続時と非接続時の経路を確認する。Git に HTTPS と SSH のどちらを使うかも決める |
+| Copilot の IDE／CLI | クライアントごとの設定に加え、Copilot・GitHub・IdP の必要な宛先を許可する。Copilot のプロキシ方式や認証方式には対応条件がある。対象機能で必要なら WSS も通す |
+| Self-hosted runner | runner の起動前に `https_proxy`・`http_proxy`・必要な `no_proxy` を設定し、変更後は runner を再起動する。サービスとして動く場合は、そのサービスの実行環境に設定が届くか確認する |
+| ジョブ内のツール・コンテナー | runner 自体が接続できても、ジョブ内の Git、パッケージマネージャー、Docker 等は別途プロキシ設定を必要とする場合がある |
+| Azure VNet 接続の GitHub-hosted runner | サブネットの出口規則、runner のプロキシ設定、GitHub Actions の必要な宛先を確認する。self-hosted runner 用の `.env` 設定は GitHub-hosted runner では使えない |
+
+`no_proxy` は、社内のプライベートサービスなどをプロキシ経由にしない対象の指定です。ただし解釈はクライアントごとに異なり、GitHub の self-hosted runner は `no_proxy` の IP アドレス／CIDR 指定に対応していません。Azure のメタデータ等の例外経路についても、各ツール・OS の方式を含めて公式手順と実機で確認してください。プロキシ認証情報を workflow やリポジトリに平文で書かないことも重要です。[Runner のプロキシ設定](https://docs.github.com/en/actions/how-tos/manage-runners/use-proxy-servers)／[Copilot のネットワーク設定](https://docs.github.com/en/copilot/concepts/network-settings)
+
+**TLS 検査と証明書：** 社内プロキシが HTTPS の中身を検査する場合、接続する各クライアントが組織の信頼された証明書を認識できなければ、証明書エラーになることがあります。Copilot も IDE／OS に合った設定を確認します。Azure VNet 接続の GitHub-hosted runner は、標準イメージでは検査用の中間証明書を信頼しません。公式資料では、そのまま TLS interception をかけないこと、必要なら custom image に証明書を導入することを案内しています。検査例外や証明書配布は組織の方針に従い、**証明書検証を無効にして解決しない**でください。[Azure private networking の前提条件](https://docs.github.com/en/enterprise-cloud@latest/admin/configuring-settings/configuring-private-networking-for-hosted-compute-products/configuring-private-networking-for-github-hosted-runners-in-your-enterprise)／[Copilot のネットワーク障害対応](https://docs.github.com/en/copilot/how-tos/troubleshoot-copilot/troubleshoot-network-errors)
+
+### 認証・利用権限の確認
+
+通信が到達しても、認証やアクセス権限がなければ機能は使えません。ネットワーク障害と混同しないように、次を別々に確認します。
+
+- **GitHub と IdP：** 利用者が正しい GitHub.com／GHE.com アカウントでサインインできるか。SSO・MFA・Entra ID 条件付きアクセス、EMU のユーザープロビジョニング、対象 Organization／repository への権限を確認する。
+- **Git／API／連携 App：** 利用する HTTPS／SSH に合った認証情報、トークンの期限・権限・必要な SSO 認可、GitHub App のインストール先と権限を確認する。GitHub が見る送信元 IP も使う経路ごとに異なり得る。
+- **Copilot：** 正しいアカウントで IDE／CLI にサインインし、対象ユーザーに Copilot の利用権と必要なポリシーが割り当てられているか確認する。GHE.com では[専用の認証設定](https://docs.github.com/en/copilot/how-tos/copilot-in-your-ide/set-up-copilot/authenticate-to-ghecom)も確認する。
+- **Actions／Azure：** runner group の利用範囲、runner のオンライン状態、workflow の `GITHUB_TOKEN` 権限や environment の承認を確認する。Azure に OIDC で接続する場合は、GitHub 側の `id-token` 権限、Azure 側のフェデレーション条件と RBAC を確認する。
+
+### 症状から切り分ける
+
+| 症状 | 最初に確認する場所 |
+|---|---|
+| DNS 解決失敗、タイムアウト、接続拒否 | 実際に失敗した端末／runner の DNS、VPN、FW、プロキシ、接続先・ポート。GitHub が障害中でないかも確認 |
+| プロキシ認証エラー（例：HTTP 407） | 当該ツールがプロキシを認識しているか、認証方式や実行ユーザーが正しいか |
+| 証明書エラー | プロキシによる TLS 検査、クライアントが利用する信頼ストア、runner イメージの証明書 |
+| サインインできない／403 等で拒否される | 送信元 IP allow list、IdP のサインインログ・条件付きアクセス、利用アカウント、対象権限。403 だけで原因を断定しない |
+| Actions がキューから進まない | 対象 runner のオンライン状態、`runs-on` と runner group の利用範囲、GitHub への通信 |
+| GitHub は使えるが Copilot が使えない | Copilot の利用権・ポリシー・ログイン先、IDE のプロキシ、Copilot 固有の宛先。cloud sessions の場合は WSS も確認 |
+| Azure デプロイだけ失敗 | runner から Azure の名前解決・通信と、OIDC の信頼条件・RBAC を分けて確認 |
+
+確認は推測ではなく、**失敗したのと同じ端末／runner、アカウント、ネットワーク経路**で行います。エラー時刻と対象ホストを控え、トークンやプロキシ認証情報を隠してから、ネットワーク管理者・IdP 管理者・GitHub 管理者とログを照合します。[GitHub Status](https://www.githubstatus.com/)／[Copilot ネットワーク障害対応](https://docs.github.com/en/copilot/how-tos/troubleshoot-copilot/troubleshoot-network-errors)
 
 ## 5. Actions と Azure の接続・権限
 
