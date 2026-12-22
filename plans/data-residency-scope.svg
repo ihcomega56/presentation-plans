@@ -22,7 +22,7 @@
   <text x="30" y="70" class="subtitle">選択リージョン内が中心ですが、すべてのデータが常にリージョン内とは限りません。</text>
 
   <rect x="28" y="104" width="710" height="414" rx="16" class="region"/>
-  <text x="52" y="137" class="head">選択したデータリージョン（EU / Australia / US / Japan）</text>
+  <text x="52" y="137" class="head">選択したデータリージョン（US・EU・日本・豪州・ブラジル・インド）</text>
   <rect x="55" y="164" width="308" height="112" rx="12" class="inside"/>
   <text x="77" y="194" class="label">Customer content</text>
   <text x="77" y="220" class="body">リポジトリ、ソースコード、PR・コメント</text>
