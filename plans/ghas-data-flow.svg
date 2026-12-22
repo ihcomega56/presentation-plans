@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="440" viewBox="0 0 1200 440" role="img" aria-labelledby="title description">
+  <title id="title">GitHub Advanced Security のデータフロー</title>
+  <desc id="description">Code scanning は runner や外部 CI で解析し結果を GitHub に送る。Secret scanning は GitHub が管理するリポジトリをスキャンする。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#326ce5"/>
+    </marker>
+    <marker id="green-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#16803c"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172b4d; }
+      .title { font-size: 28px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #44546f; }
+      .card { fill: #fff; stroke: #c7d1e0; stroke-width: 2; }
+      .card-title { font-size: 20px; font-weight: 700; }
+      .label { font-size: 14px; font-weight: 600; }
+      .small { font-size: 12px; fill: #44546f; }
+      .node { fill: #fff; stroke: #326ce5; stroke-width: 2; }
+      .green { fill: #e6f4ea; stroke: #16803c; stroke-width: 2; }
+      .yellow { fill: #fff8e6; stroke: #d79921; stroke-width: 2; }
+      .line { stroke: #326ce5; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .green-line { stroke: #16803c; stroke-width: 3; fill: none; marker-end: url(#green-arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="440" fill="#f6f8fa"/>
+  <text x="32" y="43" class="title">GHAS の解析と結果はどこを通る？</text>
+  <text x="32" y="70" class="subtitle">「解析を実行する場所」と「結果を GitHub に送ること」を分けて考える。</text>
+
+  <g transform="translate(24 96)">
+    <rect width="564" height="290" rx="14" class="card"/>
+    <text x="20" y="36" class="card-title">Code scanning / CodeQL</text>
+    <rect x="28" y="102" width="126" height="68" rx="10" class="node"/>
+    <text x="56" y="131" class="label">ソース</text>
+    <text x="50" y="151" class="small">checkout</text>
+    <path d="M159 136 H208" class="line"/>
+    <rect x="216" y="102" width="140" height="68" rx="10" class="green"/>
+    <text x="240" y="131" class="label">Runner / CI</text>
+    <text x="245" y="151" class="small">解析を実行</text>
+    <path d="M361 136 H409" class="line"/>
+    <rect x="417" y="102" width="120" height="68" rx="10" class="yellow"/>
+    <text x="444" y="131" class="label">GitHub</text>
+    <text x="443" y="151" class="small">SARIF・結果</text>
+    <text x="29" y="218" class="small">解析をローカル／外部 CI で行っても、</text>
+    <text x="29" y="240" class="small">GitHub の alert として見るなら結果の送信が必要。</text>
+    <text x="29" y="267" class="small">ソースは clone 時点で runner 側へ届く。</text>
+  </g>
+
+  <g transform="translate(612 96)">
+    <rect width="564" height="290" rx="14" class="card"/>
+    <text x="20" y="36" class="card-title">Secret scanning</text>
+    <rect x="36" y="102" width="185" height="68" rx="10" class="yellow"/>
+    <text x="59" y="131" class="label">GitHub repository</text>
+    <text x="76" y="151" class="small">コード・履歴</text>
+    <path d="M226 136 H315" class="line"/>
+    <rect x="324" y="102" width="202" height="68" rx="10" class="node"/>
+    <text x="355" y="131" class="label">GitHub が検出</text>
+    <text x="363" y="151" class="small">alert / push protection</text>
+    <text x="37" y="218" class="small">クラウド版では GitHub が保管するリポジトリを</text>
+    <text x="37" y="240" class="small">対象にスキャン。runner 内だけで完結する仕組み</text>
+    <text x="37" y="262" class="small">ではない。</text>
+  </g>
+  <text x="32" y="419" class="subtitle">閉域要件では、どこで解析するかだけでなく、ソース／解析結果を SaaS に送ってよいかを確認。</text>
+</svg>

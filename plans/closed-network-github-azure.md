@@ -62,7 +62,11 @@ GitHub Enterprise Cloud は GitHub が運用する SaaS です。企業のネッ
 Actions では、GitHub が用意する GitHub-hosted runner と、利用者が管理する self-hosted runner を区別します。
 
 - **Self-hosted runner**：Azure VNet やオンプレミスに置けます。一般的には runner が GitHub に外向きの HTTPS 接続を行い、ジョブを受け取って実行し、結果を返します。GitHub から runner へインターネット越しの受信口を開ける設計とは限りません。必要な GitHub 宛先への外向き通信は残ります。[Self-hosted runner の要件](https://docs.github.com/actions/reference/runners/self-hosted-runners)
-- **GitHub-hosted runner の private networking**：GitHub-hosted runner から Azure VNet やオンプレミス等のプライベートリソースへ接続できるようにする選択肢です。Azure のネットワークにつながった runner からプライベートなレジストリやサービスへアクセスさせられますが、**GitHub 全体が自社 VNet 内に移るわけではありません**。GitHub の IP allow list を使う場合は runner 側の IP も考慮します。[GitHub-hosted runner の private networking](https://docs.github.com/en/enterprise-cloud@latest/admin/configuring-settings/configuring-private-networking-for-hosted-compute-products/configuring-private-networking-for-github-hosted-runners-in-your-enterprise)／[Actions の private networking 概要](https://docs.github.com/actions/concepts/runners/private-networking)
+- **GitHub-hosted runner の private networking**：Azure VNet injection では、GitHub が管理する runner を自社 VNet の委任サブネットに接続し、プライベートなレジストリやサービスへアクセスさせられます。runner の実行環境は GitHub 管理ですが、指定した VNet／サブネットのネットワーク制御は自社側で行います。**VNet 内に runner が接続されても、GitHub のサービス本体まで自社 VNet 内に移るわけではありません**。GitHub の IP allow list を使う場合は runner 側の IP も考慮します。[GitHub-hosted runner の private networking](https://docs.github.com/en/enterprise-cloud@latest/admin/configuring-settings/configuring-private-networking-for-hosted-compute-products/configuring-private-networking-for-github-hosted-runners-in-your-enterprise)／[Actions の private networking 概要](https://docs.github.com/actions/concepts/runners/private-networking)
+
+![Self-hosted runner と GitHub-hosted runner のネットワーク経路の違い](actions-runner-network.svg)
+
+どちらの方式でも GitHub のサービス本体は SaaS 側にあります。違いは、**runner の管理主体**と、runner を自社 VNet に配置・接続する方法です。
 
 閉域の本番 VNet に self-hosted runner を置く場合は特に注意が必要です。ワークフローではリポジトリのコードを実行するため、runner が本番の秘密情報や内部サービスにアクセスできる状態だと、悪意のある／想定外のワークフローがその権限を使う危険があります。Runner group、環境別のネットワーク分離、最小権限、承認ゲート、短命（ephemeral）runner などを検討します。GitHub は self-hosted runner のリスクと ephemeral runner の利用を説明しています。[Actions のセキュリティ強化ガイド](https://docs.github.com/actions/security-for-github-actions/security-guides/security-hardening-for-github-actions)
 
@@ -72,6 +76,8 @@ Actions では、GitHub が用意する GitHub-hosted runner と、利用者が�
 
 - **Code scanning／CodeQL**：Actions runner や外部 CI で解析を実行し、結果を GitHub に送ってアラートとして表示できます。外部 CI の場合も、SARIF 形式の解析結果をアップロードする方法があります。[外部 CI から code scanning を使う](https://docs.github.com/en/enterprise-cloud@latest/code-security/how-tos/find-and-fix-code-vulnerabilities/integrate-with-existing-tools/using-code-scanning-with-your-existing-ci-system)
 - **Secret scanning**：GitHub 上のリポジトリ内にある認証情報等を検出し、アラートや push protection に結びつけます。クラウド版では GitHub がリポジトリを管理する前提で動く機能です。[Secret scanning の概要](https://docs.github.com/en/code-security/concepts/secret-security/secret-scanning)
+
+![Code scanning と secret scanning の処理場所・データフロー](ghas-data-flow.svg)
 
 そのため「解析自体を社内ネットワーク内で実施できるか」と「ソースや解析結果を GitHub に送ってよいか」は別々の問いです。**完全なエアギャップが必須なら、クラウド版 GitHub の機能と同じ運用が成立するとは限らない**ので、GitHub Enterprise Server を含む選択肢や、結果の持ち出し要件を個別に確認します。
 
@@ -101,6 +107,8 @@ Copilot が使えることと「情報がネットワーク外へ出ない」こ
 ### GitHub Enterprise Cloud の Data Residency
 
 通常の GitHub.com ではなく **GitHub Enterprise Cloud with data residency** を選ぶと、企業の環境は GHE.com 上の専用サブドメインとなり、対応リージョンからデータのホスティング先を選択します。公開ドキュメントでは EU、Australia、US、Japan が掲載されています。GHE.com の企業は Enterprise Managed Users (EMU) を利用します。[GHEC with data residency の概要](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/about-github-enterprise-cloud-with-data-residency)／[Data Residency の導入](https://docs.github.com/en/enterprise-cloud@latest/admin/data-residency/getting-started-with-data-residency-for-github-enterprise-cloud)
+
+![GitHub Data Residency のリージョン内外のデータ範囲](data-residency-scope.svg)
 
 ### 「選んだリージョンに全部ある」とは限らない
 

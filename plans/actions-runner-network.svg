@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="680" viewBox="0 0 1200 680" role="img" aria-labelledby="title description">
+  <title id="title">GitHub Actions runner のネットワーク経路</title>
+  <desc id="description">自社管理の self-hosted runner と、GitHub 管理の runner を Azure VNet の委任サブネットに接続する private networking を比較する。</desc>
+  <defs>
+    <marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#326ce5"/>
+    </marker>
+    <marker id="green-arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0,0 L8,4 L0,8 Z" fill="#16803c"/>
+    </marker>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172b4d; }
+      .title { font-size: 30px; font-weight: 700; }
+      .subtitle { font-size: 16px; fill: #44546f; }
+      .card { fill: #fff; stroke: #c7d1e0; stroke-width: 2; }
+      .card-title { font-size: 21px; font-weight: 700; }
+      .body { font-size: 14px; fill: #44546f; }
+      .label { font-size: 14px; font-weight: 600; }
+      .small { font-size: 12px; fill: #44546f; }
+      .boundary { fill: #f0f5ff; stroke: #326ce5; stroke-width: 2; stroke-dasharray: 7 5; }
+      .node { fill: #fff; stroke: #326ce5; stroke-width: 2; }
+      .external { fill: #fff8e6; stroke: #d79921; stroke-width: 2; }
+      .good { fill: #e6f4ea; stroke: #16803c; stroke-width: 2; }
+      .line { stroke: #326ce5; stroke-width: 3; fill: none; marker-end: url(#arrow); }
+      .good-line { stroke: #16803c; stroke-width: 3; fill: none; marker-end: url(#green-arrow); }
+      .dash { stroke: #16803c; stroke-width: 3; stroke-dasharray: 8 5; fill: none; marker-end: url(#green-arrow); }
+    </style>
+  </defs>
+  <rect width="1200" height="680" fill="#f6f8fa"/>
+  <text x="32" y="46" class="title">GitHub Actions runner はどこで動く？</text>
+  <text x="32" y="76" class="subtitle">runner の配置・管理方法が違っても、GitHub のサービス自体は SaaS 側にある。</text>
+
+  <g transform="translate(24 110)">
+    <rect width="564" height="510" rx="14" class="card"/>
+    <text x="22" y="38" class="card-title">A. Self-hosted runner</text>
+    <text x="22" y="63" class="body">自社が管理。VNet 内のリソースへ内部接続できる。</text>
+    <rect x="25" y="100" width="350" height="340" rx="12" class="boundary"/>
+    <text x="43" y="125" class="label">自社 Azure VNet</text>
+    <rect x="50" y="160" width="150" height="68" rx="10" class="good"/>
+    <text x="70" y="189" class="label">Self-hosted</text>
+    <text x="93" y="210" class="small">runner</text>
+    <rect x="228" y="160" width="120" height="68" rx="10" class="node"/>
+    <text x="250" y="189" class="label">Private</text>
+    <text x="257" y="210" class="small">Endpoint</text>
+    <path d="M203 194 H221" class="good-line"/>
+    <rect x="228" y="273" width="120" height="60" rx="10" class="node"/>
+    <text x="260" y="309" class="label">Azure PaaS</text>
+    <path d="M288 229 V265" class="line"/>
+    <rect x="50" y="286" width="150" height="60" rx="10" class="node"/>
+    <text x="68" y="312" class="label">Firewall / Proxy</text>
+    <text x="92" y="332" class="small">許可先のみ外向き</text>
+    <path d="M125 229 V279" class="line"/>
+    <path d="M202 316 H425" class="line"/>
+    <rect x="433" y="281" width="110" height="70" rx="24" class="external"/>
+    <text x="455" y="310" class="label">GitHub</text>
+    <text x="450" y="331" class="small">SaaS</text>
+    <text x="43" y="390" class="small">runner → GitHub: 外向き HTTPS</text>
+    <text x="43" y="414" class="small">runner → Private Endpoint: VNet 内の経路</text>
+    <text x="22" y="479" class="body">OS・runner の保守、隔離、ジョブ実行権限は自社責任。</text>
+  </g>
+
+  <g transform="translate(612 110)">
+    <rect width="564" height="510" rx="14" class="card"/>
+    <text x="22" y="38" class="card-title">B. GitHub-hosted + Azure VNet injection</text>
+    <text x="22" y="63" class="body">runner は GitHub 管理。ネットワークは自社 VNet に接続。</text>
+    <rect x="25" y="100" width="514" height="292" rx="12" class="boundary"/>
+    <text x="43" y="125" class="label">自社 Azure VNet（委任サブネット）</text>
+    <rect x="50" y="164" width="180" height="74" rx="10" class="good"/>
+    <text x="68" y="192" class="label">GitHub-managed</text>
+    <text x="101" y="215" class="small">runner VM</text>
+    <rect x="310" y="154" width="195" height="64" rx="10" class="node"/>
+    <text x="330" y="182" class="label">Private Endpoint</text>
+    <text x="364" y="203" class="small">プライベート IP</text>
+    <rect x="310" y="268" width="195" height="64" rx="10" class="node"/>
+    <text x="378" y="307" class="label">Azure PaaS</text>
+    <path d="M233 199 H301" class="good-line"/>
+    <path d="M407 219 V260" class="line"/>
+    <rect x="105" y="421" width="335" height="52" rx="10" class="external"/>
+    <text x="165" y="453" class="label">GitHub Actions service / control plane</text>
+    <path d="M140 239 V412" class="line"/>
+    <text x="270" y="374" class="small">runner NIC は委任サブネットに接続</text>
+    <text x="22" y="496" class="body">VM/runner は GitHub 管理。VNet・サブネットの制御は自社責任。</text>
+  </g>
+  <text x="32" y="654" class="subtitle">青＝GitHub／Azure 内の要素　緑＝自社 runner・許可された経路　黄＝GitHub SaaS 側</text>
+</svg>

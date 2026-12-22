@@ -1,0 +1,57 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title description">
+  <title id="title">GitHub Enterprise Cloud Data Residency の範囲</title>
+  <desc id="description">選択したリージョン内に保存される代表的なデータと、リージョン外に保存される場合があるデータを示す。Copilot のリージョン内処理には別途ポリシーが必要。</desc>
+  <defs>
+    <style>
+      text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; fill: #172b4d; }
+      .title { font-size: 28px; font-weight: 700; }
+      .subtitle { font-size: 15px; fill: #44546f; }
+      .region { fill: #eff6ff; stroke: #326ce5; stroke-width: 3; stroke-dasharray: 9 6; }
+      .outside { fill: #fff8e6; stroke: #d79921; stroke-width: 2; }
+      .inside { fill: #fff; stroke: #326ce5; stroke-width: 2; }
+      .green { fill: #e6f4ea; stroke: #16803c; stroke-width: 2; }
+      .red { fill: #fff1f0; stroke: #cf222e; stroke-width: 2; }
+      .head { font-size: 18px; font-weight: 700; }
+      .label { font-size: 14px; font-weight: 600; }
+      .body { font-size: 13px; fill: #44546f; }
+      .small { font-size: 12px; fill: #44546f; }
+    </style>
+  </defs>
+  <rect width="1200" height="620" fill="#f6f8fa"/>
+  <text x="30" y="43" class="title">Data Residency は「対象データの所在地」を定める</text>
+  <text x="30" y="70" class="subtitle">選択リージョン内が中心ですが、すべてのデータが常にリージョン内とは限りません。</text>
+
+  <rect x="28" y="104" width="710" height="414" rx="16" class="region"/>
+  <text x="52" y="137" class="head">選択したデータリージョン（EU / Australia / US / Japan）</text>
+  <rect x="55" y="164" width="308" height="112" rx="12" class="inside"/>
+  <text x="77" y="194" class="label">Customer content</text>
+  <text x="77" y="220" class="body">リポジトリ、ソースコード、PR・コメント</text>
+  <text x="77" y="243" class="body">ファイル等のユーザー投稿コンテンツ</text>
+  <rect x="383" y="164" width="324" height="112" rx="12" class="inside"/>
+  <text x="405" y="194" class="label">Company / user data</text>
+  <text x="405" y="220" class="body">Actions のデータ・ログ、ユーザー識別情報</text>
+  <text x="405" y="243" class="body">会社を識別するデータ・ログなど</text>
+  <rect x="55" y="298" width="652" height="95" rx="12" class="green"/>
+  <text x="77" y="328" class="label">Copilot のリージョン内処理（追加ポリシーを有効化）</text>
+  <text x="77" y="354" class="body">推論、プロンプト、応答、ログ、テレメトリを対応リージョン内に保持</text>
+  <text x="77" y="376" class="small">対応モデル・地域に制限あり（公開 docs では US / EU。変更されるため要確認）</text>
+  <rect x="55" y="413" width="652" height="76" rx="12" class="red"/>
+  <text x="77" y="442" class="label">ネットワーク境界とは別の制御</text>
+  <text x="77" y="466" class="body">データ所在地を定めても、GitHub への通信が VNet 内や専用回線になるわけではない。</text>
+
+  <rect x="770" y="104" width="402" height="414" rx="16" class="outside"/>
+  <text x="794" y="137" class="head">リージョン外の場合があるデータ</text>
+  <text x="798" y="184" class="label">運用・管理情報</text>
+  <text x="814" y="210" class="body">・テレメトリ、識別子付きログ</text>
+  <text x="814" y="235" class="body">・課金、購入、ライセンス情報</text>
+  <text x="814" y="260" class="body">・サポート／フィードバック情報</text>
+  <text x="798" y="305" class="label">機能固有のデータ</text>
+  <text x="814" y="331" class="body">・Copilot データ（標準設定）</text>
+  <text x="814" y="356" class="body">・一部の secret scanning データ</text>
+  <path d="M916 389 V419" stroke="#cf222e" stroke-width="2"/>
+  <text x="797" y="448" class="small">詳細な分類・例外は契約と公式文書を確認</text>
+  <text x="797" y="472" class="small">Data Residency = 完全なデータ隔離、ではない</text>
+
+  <text x="30" y="560" class="subtitle">図は概念整理です。実際のデータ区分・対応地域・ポリシーは GitHub の最新資料と契約条件で確認してください。</text>
+  <text x="30" y="590" class="small">出典：GitHub Docs「About storage of your data with data residency」「GitHub Copilot with data residency」</text>
+</svg>
